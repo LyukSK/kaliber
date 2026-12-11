@@ -20,12 +20,6 @@ const menu = [
     <meta name="description" content={popis} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>
-      // Režim majiteľa: ovládacie prvky vidí iba prehliadač, v ktorom ho zapneš na /majitel/.
-      try {
-        if (localStorage.getItem('kaliber-majitel') === '1') document.documentElement.classList.add('majitel');
-      } catch {}
-    </script>
   </head>
   <body>
     <header class="hlavicka">
