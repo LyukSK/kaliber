@@ -37,5 +37,5 @@ Tri odseky: kto a odkiaľ, čím je značka známa, a sekcia `## Prečo stojí z
 ## Ďalšie
 
 - `src/data/vkus.json`: slovné zhrnutie vkusu a skratka. Návrhy hodiniek na webe už nie sú. Uprav ich ručne, keď pribudne viac hodiniek alebo keď o to používateľ požiada.
-- `src/data/novinky.json` generuje každé ráno `scripts/novinky.mjs` (GitHub Actions, Claude API). Ručne ho needituj.
+- `src/data/novinky.json` generuje `scripts/novinky.mjs` (GitHub Actions, Claude API) pri každom pushi, ktorý mení hodinky alebo značky, a pri ručnom spustení workflow. Denne sa už nespúšťa. Ručne ho needituj.
 - Na webe iba natívne systémové fonty, žiadne externé fonty.

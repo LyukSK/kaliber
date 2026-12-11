@@ -3,9 +3,6 @@ name: Novinky a nasadenie
 on:
   push:
     branches: [main]
-  schedule:
-    # Novinky každé ráno o 5:00 UTC (7:00 v lete, 6:00 v zime)
-    - cron: '0 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +22,8 @@ jobs:
       url: https://kaliber.kucerka.sk/
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -33,14 +32,27 @@ jobs:
 
       - run: npm ci
 
+      # Novinky sa spracujú iba pri pridaní alebo zmene hodiniek (a pri ručnom spustení),
+      # aby sa zbytočne neplytvalo tokenmi.
+      - name: Zistiť, či sa zmenili hodinky
+        id: hodinky
+        run: |
+          zmena=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            zmena=true
+          elif ! git diff --quiet "${{ github.event.before }}" "${{ github.sha }}" -- src/content/hodinky src/content/znacky 2>/dev/null; then
+            zmena=true
+          fi
+          echo "zmena=$zmena" >> "$GITHUB_OUTPUT"
+
       - name: Spracovať novinky
-        if: github.event_name != 'push'
+        if: steps.hodinky.outputs.zmena == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: npm run novinky
 
       - name: Uložiť zmeny dát
-        if: github.event_name != 'push'
+        if: steps.hodinky.outputs.zmena == 'true'
         run: |
           if ! git diff --quiet src/data; then
             git config user.name "Kaliber"
